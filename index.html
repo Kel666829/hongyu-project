@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HONGYU 紘祤 — Acoustic Canvas</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Noto Sans TC','Inter',sans-serif;background:#f4f2ed;color:#1a1a1a;overflow-x:hidden;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+:root{--gold:#b8943e;--gold-light:#d4b26a;--gold-dim:rgba(184,148,62,0.12);--paper:#f4f2ed;--paper-light:#faf8f4;--ink:#1a1a1a;--ink-muted:#8a8a8a;--border:#e3dfd7;--container:1260px}
+.container{max-width:var(--container);margin:0 auto;padding:0 32px}
+.section-pad{padding:110px 0}
+.section-paper{background:var(--paper)}
+.section-light{background:var(--paper-light)}
+.text-center{text-align:center}
+.text-gold{color:var(--gold)}
+.text-muted{color:var(--ink-muted)}
+
+.eyebrow{font-family:'Inter',sans-serif;font-size:0.65rem;letter-spacing:4px;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:20px}
+.eyebrow-bar{display:inline-block;width:24px;height:1.5px;background:var(--gold);margin-right:10px;vertical-align:middle}
+.heading-xl{font-size:clamp(2.8rem,6.5vw,5rem);font-weight:800;line-height:0.95;letter-spacing:-2px}
+.heading-xl .outline{-webkit-text-fill-color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,0.5)}
+.heading-xl .gold{color:var(--gold-light)}
+.heading-lg{font-size:clamp(1.8rem,4vw,3rem);font-weight:700;line-height:1.1;letter-spacing:-1px}
+.heading-md{font-size:clamp(1.2rem,2.5vw,1.6rem);font-weight:700}
+
+.reveal{opacity:0;transform:translateY(32px);transition:opacity 0.8s ease,transform 0.8s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* Preloader */
+#preloader{position:fixed;inset:0;z-index:9999;background:var(--paper);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;transition:opacity 0.7s ease,visibility 0.7s ease}
+#preloader.loaded{opacity:0;visibility:hidden}
+.loader-logo{font-family:'Inter',sans-serif;font-size:1.2rem;font-weight:700;letter-spacing:3px;color:var(--ink)}
+.loader-logo span{color:var(--gold)}
+.loader-line{width:60px;height:1.5px;background:var(--gold-dim);position:relative;overflow:hidden}
+.loader-line::after{content:'';position:absolute;inset:0;background:var(--gold);animation:loadLine 1.2s ease infinite}
+@keyframes loadLine{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+/* Nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:22px 0;transition:background 0.4s,padding 0.4s;background:rgba(26,26,26,0.2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+nav.scrolled{background:rgba(244,242,237,0.95);backdrop-filter:blur(20px);padding:14px 0;border-bottom:1px solid var(--border)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between}
+.nav-left{display:flex;align-items:center;gap:36px}
+.nav-logo{font-family:'Inter',sans-serif;font-weight:700;font-size:0.9rem;letter-spacing:3px;color:#fff}
+nav.scrolled .nav-logo{color:var(--ink)}
+.nav-logo span{color:var(--gold)}
+.nav-links{display:flex;gap:24px}
+.nav-links a{font-size:0.72rem;font-weight:500;letter-spacing:1px;color:rgba(255,255,255,0.65);text-transform:uppercase;transition:color 0.3s}
+nav.scrolled .nav-links a{color:var(--ink-muted)}
+.nav-links a:hover{color:#fff}
+nav.scrolled .nav-links a:hover{color:var(--ink)}
+.nav-right{display:flex;align-items:center;gap:16px}
+
+.lang-switcher{display:flex;gap:2px;background:var(--paper);border:1px solid var(--border);border-radius:100px;padding:3px}
+.lang-btn{font-family:'Inter',sans-serif;font-size:0.6rem;font-weight:600;padding:4px 10px;border:none;background:transparent;border-radius:100px;cursor:pointer;color:var(--ink-muted);transition:all 0.3s}
+.lang-btn.active{background:var(--ink);color:#fff}
+
+.nav-cta{background:transparent;border:1px solid rgba(255,255,255,0.25);color:#fff;padding:7px 20px;border-radius:100px;font-size:0.68rem;font-weight:500;letter-spacing:1px;transition:all 0.3s;font-family:inherit;cursor:pointer}
+nav.scrolled .nav-cta{border-color:var(--ink);color:var(--ink)}
+.nav-cta:hover{background:var(--gold);border-color:var(--gold);color:#fff}
+.nav-toggle{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none}
+.nav-toggle span{width:22px;height:1.5px;transition:0.3s;border-radius:2px}
+nav:not(.scrolled) .nav-toggle span{background:#fff}
+nav.scrolled .nav-toggle span{background:var(--ink)}
+
+/* ─── Buttons ─── */
+.btn-primary{display:inline-flex;align-items:center;gap:10px;background:var(--gold);color:var(--ink);font-weight:600;padding:14px 32px;border-radius:100px;font-size:0.82rem;letter-spacing:1px;border:none;cursor:pointer;transition:all 0.3s;font-family:inherit}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(184,148,62,0.3)}
+.btn-outline-light{display:inline-flex;align-items:center;gap:10px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#fff;padding:14px 32px;border-radius:100px;font-size:0.82rem;font-weight:500;letter-spacing:1px;transition:all 0.3s;cursor:pointer;font-family:inherit}
+.btn-outline-light:hover{border-color:var(--gold);color:var(--gold-light)}
+.btn-outline{display:inline-flex;align-items:center;gap:10px;background:transparent;border:1px solid var(--border);color:var(--ink);padding:14px 32px;border-radius:100px;font-size:0.82rem;font-weight:500;letter-spacing:1px;transition:all 0.3s;cursor:pointer;font-family:inherit}
+.btn-outline:hover{border-color:var(--ink);background:var(--ink);color:#fff}
+
+/* ─── Hero ─── */
+.hero{min-height:100vh;display:flex;align-items:flex-end;background:var(--ink);color:#fff;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;z-index:0}
+.hero-bg .img-placeholder{width:100%;height:100%;object-fit:cover;opacity:0.85}
+.hero-bg .overlay{position:absolute;inset:0;background:linear-gradient(90deg,rgba(26,26,26,0.6) 0%,rgba(26,26,26,0.2) 40%,rgba(26,26,26,0.05) 100%)}
+.hero-content{position:relative;z-index:2;width:100%;padding:160px 0 80px}
+.hero-meta{display:flex;align-items:center;gap:16px;font-size:0.68rem;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.5);font-family:'Inter',sans-serif;margin-bottom:28px}
+.hero-meta .line{width:40px;height:1px;background:var(--gold)}
+.hero-meta strong{color:var(--gold);font-weight:600}
+.hero h1{margin-bottom:16px}
+.hero-desc{max-width:540px;font-size:0.92rem;color:rgba(255,255,255,0.5);line-height:1.8;margin-bottom:36px}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap}
+.hero-scroll{margin-top:48px;display:flex;align-items:center;gap:12px;font-size:0.6rem;letter-spacing:2px;color:rgba(255,255,255,0.3);font-family:'Inter',sans-serif;text-transform:uppercase}
+.hero-scroll .scroll-line{width:40px;height:1px;background:var(--border);position:relative;overflow:hidden}
+.hero-scroll .scroll-line::after{content:'';position:absolute;inset:0;background:var(--gold);animation:scrollInd 1.5s ease infinite}
+@keyframes scrollInd{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+/* ─── Image Placeholder ─── */
+.img-box{position:relative;overflow:hidden;background:var(--paper);display:flex;align-items:center;justify-content:center;border:1px solid var(--border)}
+.img-box .hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-family:'Inter',sans-serif;font-size:0.5rem;letter-spacing:1px;color:var(--ink-muted);background:rgba(244,242,237,0.9);padding:3px 12px;border-radius:100px;white-space:nowrap;border:1px solid var(--border)}
+.img-box .prompt-hint{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;background:var(--gold-dim);border:1px solid var(--gold);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:0.6rem;cursor:pointer;font-family:'Inter',sans-serif;font-weight:700;transition:all 0.3s;z-index:2}
+.img-box .prompt-hint:hover{background:var(--gold);color:#fff;transform:scale(1.1)}
+.img-box.loading .placeholder-pulse{width:40px;height:40px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin 0.9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ─── Award Bar ─── */
+.award-bar{background:var(--ink);color:#fff;padding:20px 0}
+.award-bar-inner{display:flex;align-items:center;justify-content:center;gap:40px;flex-wrap:wrap}
+.award-bar-item{display:flex;align-items:center;gap:10px;font-size:0.72rem;color:rgba(255,255,255,0.5)}
+.award-bar-item .ab-icon{width:28px;height:28px;background:rgba(184,148,62,0.12);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.award-bar-item .ab-icon svg{width:14px;height:14px;color:var(--gold-light)}
+.award-bar-item strong{color:var(--gold-light);font-weight:600}
+
+/* ─── Canvas Gallery ─── */
+.canvas-hero-section{background:var(--ink);color:#fff;padding:120px 0 80px;position:relative;overflow:hidden}
+.canvas-hero-section::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 60% 40%,rgba(184,148,62,0.04),transparent 60%)}
+
+.canvas-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.canvas-card{cursor:pointer;position:relative;border-radius:16px;overflow:hidden;background:var(--paper-light);transition:transform 0.5s ease,box-shadow 0.5s ease;border:1px solid var(--border)}
+.canvas-card:hover{transform:translateY(-6px);box-shadow:0 32px 64px rgba(0,0,0,0.08)}
+.canvas-card .card-visual{aspect-ratio:4/3;background:var(--paper);position:relative;overflow:hidden}
+.canvas-card .card-visual img{width:100%;height:100%;object-fit:cover}
+.canvas-card .card-visual .img-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#e8e3da,#d5cec2)}
+.canvas-card .card-visual .img-placeholder svg{width:60px;height:60px;color:rgba(0,0,0,0.08)}
+.canvas-card .card-overlay{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,0.6) 0%,transparent 50%)}
+.canvas-card .card-overlay .card-tag{position:absolute;top:14px;left:14px;font-family:'Inter',sans-serif;font-size:0.55rem;font-weight:600;letter-spacing:1px;color:#fff;background:rgba(184,148,62,0.8);padding:4px 12px;border-radius:100px}
+.canvas-card .card-overlay .card-zoom{position:absolute;bottom:14px;right:14px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.15);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.1);transition:background 0.3s}
+.canvas-card .card-overlay .card-zoom svg{width:16px;height:16px;color:#fff}
+.canvas-card:hover .card-overlay .card-zoom{background:var(--gold)}
+.canvas-card .card-info{padding:20px}
+.canvas-card .card-info h4{font-size:0.9rem;font-weight:600}
+.canvas-card .card-info p{font-size:0.75rem;color:var(--ink-muted);margin-top:4px}
+.canvas-card.featured{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;border-radius:16px;overflow:hidden}
+.canvas-card.featured .card-visual{aspect-ratio:auto;height:100%;min-height:360px}
+
+/* ─── Modal ─── */
+.modal-overlay{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,0.85);backdrop-filter:blur(20px);display:none;align-items:center;justify-content:center;padding:40px}
+.modal-overlay.open{display:flex}
+.modal-content{max-width:900px;width:100%;max-height:85vh;overflow-y:auto;background:var(--paper);border-radius:20px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr}
+.modal-content .modal-img{background:var(--paper);min-height:400px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.modal-content .modal-img img{width:100%;height:100%;object-fit:cover}
+.modal-content .modal-img .img-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#e8e3da,#d5cec2);font-size:3rem;color:rgba(0,0,0,0.06)}
+.modal-content .modal-body{padding:48px;display:flex;flex-direction:column;justify-content:center}
+.modal-content .modal-body .modal-eyebrow{font-family:'Inter',sans-serif;font-size:0.6rem;letter-spacing:3px;color:var(--gold);font-weight:600;text-transform:uppercase;margin-bottom:12px}
+.modal-content .modal-body h2{font-size:1.6rem;font-weight:700;margin-bottom:12px}
+.modal-content .modal-body p{font-size:0.85rem;color:var(--ink-muted);line-height:1.8;margin-bottom:16px}
+.modal-close{position:fixed;top:24px;right:24px;z-index:1001;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);display:none;align-items:center;justify-content:center;cursor:pointer;transition:background 0.3s}
+.modal-close.open{display:flex}
+.modal-close:hover{background:rgba(184,148,62,0.6)}
+.modal-close svg{width:20px;height:20px;color:#fff}
+
+/* ─── Curved / Bending Feature ─── */
+.curved-section{background:var(--paper);position:relative;overflow:hidden}
+.curved-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.curved-visual{position:relative}
+.curved-visual .curved-frame{width:100%;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#e8e3da,#d5cec2);display:flex;align-items:center;justify-content:center;border:1px solid var(--border);position:relative}
+.curved-visual .curved-frame .img-placeholder{text-align:center;color:rgba(0,0,0,0.06)}
+.curved-visual .curved-frame .img-placeholder svg{width:120px;height:120px}
+.curved-text .feature-list{display:flex;flex-direction:column;gap:14px;margin-top:20px}
+.curved-text .feature-list .feat{display:flex;align-items:flex-start;gap:14px}
+.curved-text .feature-list .feat .fk{width:24px;height:24px;background:var(--gold-dim);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--gold);font-size:0.65rem}
+.curved-text .feature-list .feat .ft{font-size:0.85rem}
+.curved-text .feature-list .feat .ft small{display:block;font-size:0.7rem;color:var(--ink-muted);margin-top:2px}
+
+/* ─── Applications ─── */
+.apps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.app-card{border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--paper-light);transition:transform 0.5s ease,box-shadow 0.5s ease}
+.app-card:hover{transform:translateY(-6px);box-shadow:0 24px 48px rgba(0,0,0,0.04)}
+.app-card .app-visual{aspect-ratio:16/9;background:var(--paper);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.app-card .app-visual .img-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#e8e3da,#d5cec2)}
+.app-card .app-visual .img-ph svg{width:60px;height:60px;color:rgba(0,0,0,0.08)}
+.app-card .app-visual .app-tag{position:absolute;bottom:10px;left:10px;font-family:'Inter',sans-serif;font-size:0.55rem;font-weight:600;letter-spacing:1px;color:var(--gold);background:rgba(184,148,62,0.1);padding:3px 12px;border-radius:100px}
+.app-card .app-body{padding:22px}
+.app-card .app-body h4{font-size:0.9rem;font-weight:600;margin-bottom:4px}
+.app-card .app-body p{font-size:0.78rem;color:var(--ink-muted);line-height:1.6}
+
+/* ─── Specs ─── */
+.specs-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.specs-strip .sc{background:var(--paper-light);padding:28px 16px;text-align:center}
+.specs-strip .sc .sv{font-family:'Inter',sans-serif;font-size:2rem;font-weight:700;color:var(--gold);line-height:1.2}
+.specs-strip .sc .sd{font-size:0.68rem;color:var(--ink-muted);margin-top:4px}
+
+/* ─── Steps ─── */
+.steps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.step{text-align:center}
+.step .num{font-family:'Inter',sans-serif;font-size:3rem;font-weight:800;color:var(--gold);opacity:0.15;line-height:1}
+.step svg{width:32px;height:32px;color:var(--ink-muted);margin:8px 0 12px}
+.step h5{font-size:0.85rem;font-weight:600;margin-bottom:6px}
+.step p{font-size:0.74rem;color:var(--ink-muted)}
+
+/* ─── CTA ─── */
+.cta-section{color:#fff;text-align:center;padding:140px 0;position:relative;overflow:hidden;min-height:480px;display:flex;align-items:center}
+.cta-section .cta-bg{position:absolute;inset:0;z-index:0}
+.cta-section .cta-bg img{width:100%;height:100%;object-fit:cover}
+.cta-section .cta-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(26,26,26,0.85) 0%,rgba(26,26,26,0.6) 40%,rgba(26,26,26,0.3) 100%);z-index:1}
+.cta-section .cta-bg-grid{position:absolute;inset:0;opacity:0.04;background-image:linear-gradient(rgba(255,255,255,0.1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.1) 1px,transparent 1px);background-size:40px 40px;z-index:1}
+.cta-section .cta-accent{position:absolute;top:5%;right:8%;width:400px;height:400px;border:1px solid rgba(184,148,62,0.08);border-radius:50%;pointer-events:none;z-index:1}
+.cta-section .cta-accent::after{content:'';position:absolute;inset:40px;border:1px solid rgba(184,148,62,0.05);border-radius:50%}
+.cta-content{position:relative;z-index:2;width:100%}
+.cta-content h2{font-size:clamp(2rem,4vw,3rem);font-weight:700;margin-bottom:16px}
+.cta-content p{color:rgba(255,255,255,0.5);margin-bottom:36px;max-width:480px;margin-left:auto;margin-right:auto}
+
+/* ─── Contact ─── */
+.contact-section{padding:0;position:relative;overflow:hidden}
+.contact-inner{display:grid;grid-template-columns:1fr 1fr;min-height:500px}
+.contact-visual{position:relative;overflow:hidden;background:var(--ink);min-height:500px}
+.contact-visual img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.contact-visual .cv-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(184,148,62,0.15),transparent 50%)}
+.contact-visual .cv-badge{position:absolute;bottom:32px;left:32px;color:#fff;font-family:'Inter',sans-serif;z-index:1}
+.contact-visual .cv-badge .cv-label{font-size:0.55rem;letter-spacing:3px;text-transform:uppercase;color:var(--gold-light);margin-bottom:4px}
+.contact-visual .cv-badge .cv-title{font-size:1.2rem;font-weight:600}
+.contact-visual .cv-badge .cv-sub{font-size:0.75rem;color:rgba(255,255,255,0.4)}
+.contact-form-col{padding:80px 60px;background:var(--paper-light);display:flex;flex-direction:column;justify-content:center}
+.contact-form-col .form-wrap{max-width:480px}
+.contact-form-col .form-eyebrow{font-family:'Inter',sans-serif;font-size:0.6rem;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:8px}
+.contact-form-col h3{font-size:1.8rem;font-weight:700;margin-bottom:6px}
+.contact-form-col .form-intro{font-size:0.82rem;color:var(--ink-muted);margin-bottom:28px}
+.contact-form-col .form-group{margin-bottom:14px}
+.contact-form-col .form-group label{display:block;font-size:0.7rem;font-weight:500;color:var(--ink-muted);margin-bottom:3px;letter-spacing:0.5px}
+.contact-form-col .form-group input,.contact-form-col .form-group textarea{width:100%;background:var(--paper);border:1px solid var(--border);border-radius:10px;padding:11px 16px;color:var(--ink);font-family:inherit;font-size:0.88rem;transition:border-color 0.3s;outline:none}
+.contact-form-col .form-group input:focus,.contact-form-col .form-group textarea:focus{border-color:var(--gold)}
+.contact-form-col .form-group textarea{min-height:80px;resize:vertical}
+.contact-form-col .form-submit{background:var(--ink);color:#fff;border:none;padding:13px;width:100%;border-radius:100px;font-weight:600;font-size:0.85rem;cursor:pointer;font-family:inherit;transition:background 0.3s;margin-top:4px}
+.contact-form-col .form-submit:hover{background:var(--gold)}
+.contact-form-col .contact-meta{display:flex;gap:24px;margin-top:24px;padding-top:20px;border-top:1px solid var(--border);flex-wrap:wrap}
+.contact-form-col .contact-meta .cm{font-size:0.72rem;color:var(--ink-muted)}
+.contact-form-col .contact-meta .cm strong{display:block;color:var(--ink);font-weight:600;font-size:0.82rem}
+
+/* ─── Footer ─── */
+footer{border-top:1px solid var(--border);padding:28px 0;font-size:0.72rem;color:var(--ink-muted);background:var(--paper)}
+.footer-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+.footer-links{display:flex;gap:20px}
+.footer-links a{transition:color 0.3s}
+.footer-links a:hover{color:var(--ink)}
+
+/* ─── Responsive ─── */
+@media(max-width:900px){
+  .canvas-grid{grid-template-columns:1fr}
+  .canvas-card.featured{grid-column:span 1;grid-template-columns:1fr}
+  .canvas-card.featured .card-visual{min-height:240px}
+  .curved-grid{grid-template-columns:1fr}
+  .apps-grid{grid-template-columns:1fr 1fr}
+  .contact-inner{grid-template-columns:1fr}.contact-form-col{padding:40px 28px}
+  .modal-content{grid-template-columns:1fr}
+  .steps-grid{grid-template-columns:1fr 1fr}
+  .specs-strip{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:768px){
+  .nav-links,.lang-switcher{display:none}
+  .nav-toggle{display:flex}
+  .nav-links.open,.nav-links.open~.lang-switcher{display:flex}
+  .nav-links.open{flex-direction:column;position:absolute;top:100%;left:0;right:0;background:rgba(244,242,237,0.98);backdrop-filter:blur(20px);padding:20px 32px;gap:16px;border-bottom:1px solid var(--border)}
+  section:not(.scrolled) .nav-links a{color:var(--ink)}
+  .section-pad{padding:60px 0}
+  .apps-grid{grid-template-columns:1fr}
+  .steps-grid{grid-template-columns:1fr}
+  .specs-strip{grid-template-columns:repeat(2,1fr)}.contact-inner{grid-template-columns:1fr}.contact-form-col{padding:40px 24px}.contact-visual{min-height:280px}
+  .canvas-hero-section{padding:80px 0 60px}
+}
+
+/* ─── Language visibility ─── */
+[data-lang]:not(.lang-btn){display:none}
+html[lang="zh-TW"] [data-lang="zh"],html[lang="en"] [data-lang="en"],html[lang="fr"] [data-lang="fr"],html[lang="ja"] [data-lang="ja"]{display:inline}
+.lang-block{display:none}
+html[lang="zh-TW"] .lang-block.zh,html[lang="en"] .lang-block.en,html[lang="fr"] .lang-block.fr,html[lang="ja"] .lang-block.ja{display:block}
+
+/* ─── Prompt Tooltip ─── */
+.prompt-tooltip{display:none;position:fixed;bottom:30px;left:50%;transform:translateX(-50%);max-width:600px;width:90%;background:var(--ink);color:rgba(255,255,255,0.85);padding:16px 24px;border-radius:12px;font-size:0.75rem;line-height:1.6;z-index:2000;font-family:'Inter',sans-serif;border:1px solid rgba(255,255,255,0.1)}
+.prompt-tooltip.show{display:block}
+.prompt-tooltip .pt-close{float:right;background:none;border:none;color:rgba(255,255,255,0.3);cursor:pointer;font-size:1rem;padding:0 4px}
+.prompt-tooltip .pt-label{font-size:0.55rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+
+/* ─── ECO Metal Section ─── */
+.eco-section{padding:100px 0}
+.eco-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.eco-card{border:1px solid var(--border);border-radius:16px;padding:28px 18px;text-align:center;background:var(--paper-light);transition:transform 0.4s ease,box-shadow 0.4s ease}
+.eco-card:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(0,0,0,0.04)}
+.eco-icon{width:44px;height:44px;margin:0 auto 14px;background:var(--gold-dim);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--gold)}
+.eco-icon svg{width:22px;height:22px}
+.eco-card h4{font-size:0.85rem;font-weight:700;margin-bottom:8px}
+.eco-card p{font-size:0.72rem;color:var(--ink-muted);line-height:1.7}
+/* Comparison */
+.compare-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-bottom:10px;max-width:700px;margin-left:auto;margin-right:auto}
+.compare-item{border:1px solid var(--border);border-radius:12px;padding:14px 18px;background:var(--paper-light);text-align:center}
+.compare-item.good{border-color:var(--gold-dim);background:linear-gradient(135deg,var(--paper-light),rgba(184,148,62,0.04))}
+.ci-bad{margin-bottom:6px}
+.ci-bad svg{width:20px;height:20px}
+.compare-item:not(.good) .ci-bad svg{color:#c0392b}
+.compare-item.good .ci-bad svg{color:#27ae60}
+.ci-label{font-size:0.78rem;font-weight:600}
+.ci-desc{font-size:0.68rem;color:var(--ink-muted);margin-top:2px}
+.compare-vs{font-family:'Inter',sans-serif;font-size:0.65rem;font-weight:700;color:var(--gold);letter-spacing:1px}
+@media(max-width:900px){.eco-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.eco-grid{grid-template-columns:1fr}.compare-grid{grid-template-columns:1fr;gap:6px}.compare-vs{display:none}.eco-section{padding:60px 0}}
+</style>
+</head>
+<body>
+
+<!-- Preloader -->
+<div id="preloader"><div class="loader-logo">HONGYU<span>.</span></div><div class="loader-line"></div></div>
+
+<!-- Prompt Tooltip -->
+<div class="prompt-tooltip" id="promptTooltip">
+  <button class="pt-close" onclick="document.getElementById('promptTooltip').classList.remove('show')">✕</button>
+  <div class="pt-label">Image Prompt</div>
+  <div id="promptText"></div>
+</div>
+
+<!-- Nav -->
+<nav id="navbar">
+  <div class="container nav-inner">
+    <div class="nav-left">
+      <a href="#" class="nav-logo">HONGYU<span>.</span></a>
+      <div class="nav-links" id="navLinks">
+        <a href="#gallery" data-lang="zh">畫板</a><a href="#gallery" data-lang="en">Canvas</a><a href="#gallery" data-lang="fr">Toile</a><a href="#gallery" data-lang="ja">キャンバス</a>
+        <a href="#eco-metal" data-lang="zh">消音板</a><a href="#eco-metal" data-lang="en">Eco</a><a href="#eco-metal" data-lang="fr">Éco</a><a href="#eco-metal" data-lang="ja">エコ</a>
+        <a href="#curved" data-lang="zh">彎板</a><a href="#curved" data-lang="en">Curve</a><a href="#curved" data-lang="fr">Courbes</a><a href="#curved" data-lang="ja">曲線</a>
+        <a href="#applications" data-lang="zh">應用</a><a href="#applications" data-lang="en">Use</a><a href="#applications" data-lang="fr">Usage</a><a href="#applications" data-lang="ja">用途</a>
+        <a href="#contact" data-lang="zh">聯繫</a><a href="#contact" data-lang="en">Contact</a><a href="#contact" data-lang="fr">Contact</a><a href="#contact" data-lang="ja">連絡</a>
+      </div>
+    </div>
+    <div class="nav-right">
+      <div class="lang-switcher" id="langSwitcher">
+        <button class="lang-btn active" data-lang="zh-TW">中文</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fr">FR</button>
+        <button class="lang-btn" data-lang="ja">日</button>
+      </div>
+      <a href="#contact" class="nav-cta" data-lang="zh">預約諮詢</a><a href="#contact" class="nav-cta" data-lang="en">Enquire</a><a href="#contact" class="nav-cta" data-lang="fr">Contact</a><a href="#contact" class="nav-cta" data-lang="ja">問合せ</a>
+      <button class="nav-toggle" id="navToggle"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="img-placeholder" style="width:100%;height:100%;overflow:hidden;background:var(--ink)">
+      <img src="hero-lobby.jpg" alt="Acoustic Canvas Gallery" style="width:100%;height:100%;object-fit:cover;opacity:0.75">
+    </div>
+    <div class="overlay"></div>
+    <button class="prompt-hint" style="position:absolute;top:20px;right:20px;z-index:3;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.4);display:flex;align-items:center;justify-content:center;font-size:0.6rem;cursor:pointer;font-family:'Inter',sans-serif;font-weight:700" onclick="showPrompt('prompt-hero')">i</button>
+  </div>
+  <div class="container hero-content">
+    <div class="hero-meta"><span class="line"></span><span data-lang="zh">🇹🇼 TIE 台灣創新技術博覽會 <strong>金牌獎</strong> · 🇫🇷 法國巴黎發明展 <strong>銀牌獎</strong></span><span data-lang="en">🇹🇼 TIE Innovation Expo <strong>Gold Medal</strong> · 🇫🇷 Concours Lépine Paris <strong>Silver Medal</strong></span><span data-lang="fr">🇹🇼 TIE Innovation Expo <strong>Médaille d'Or</strong> · 🇫🇷 Concours Lépine Paris <strong>Médaille d'Argent</strong></span><span data-lang="ja">🇹🇼 TIE 創新博覧会 <strong>金賞</strong> · 🇫🇷 パリ発明展 <strong>銀賞</strong></span></div>
+    <h1 class="heading-xl">
+      <span data-lang="zh">牆 · 即<br><span class="outline">畫布</span></span>
+      <span data-lang="en">Your Wall<br><span class="outline">as Canvas</span></span>
+      <span data-lang="fr">Votre Mur<br><span class="outline">Comme Toile</span></span>
+      <span data-lang="ja">壁を<br><span class="outline">キャンバスに</span></span>
+    </h1>
+    <p class="hero-desc">
+      <span data-lang="zh">將圖像、畫作、品牌印記，直接繪製在 Prismuff 高性能吸音板上。<br>聲學科技與視覺藝術的極致融合 — 為您的空間訂製一幅會吸音的畫。</span>
+      <span data-lang="en">Print any image, artwork, or brand identity directly onto Prismuff acoustic panels.<br>The fusion of acoustic engineering and fine art — a canvas that quiets your space.</span>
+      <span data-lang="fr">Imprimez toute image, œuvre ou identité de marque sur les panneaux acoustiques Prismuff.<br>La fusion de l'ingénierie acoustique et des beaux-arts.</span>
+      <span data-lang="ja">あらゆる画像やアートを Prismuff 吸音パネルに直接印刷。<br>音響工学とファインアートの融合 — 空間を静めるキャンバス。</span>
+    </p>
+    <div class="hero-actions">
+      <a href="#gallery" class="btn-primary">
+        <span data-lang="zh">探索畫板系列</span><span data-lang="en">Explore Canvas</span><span data-lang="fr">Explorer</span><span data-lang="ja">探す</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+      <a href="#curved" class="btn-outline-light"><span data-lang="zh">彎曲工藝</span><span data-lang="en">Curved Craft</span><span data-lang="fr">Art des Courbes</span><span data-lang="ja">曲線加工</span></a>
+    </div>
+    <div class="hero-scroll"><span class="scroll-line"></span>scroll</div>
+  </div>
+</section>
+
+<!-- Award Bar -->
+<div class="award-bar">
+  <div class="container award-bar-inner">
+    <div class="award-bar-item"><div class="ab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div><span data-lang="zh">TIE 博覽會 <strong>金牌獎</strong></span><span data-lang="en">TIE Expo <strong>Gold Medal</strong></span><span data-lang="fr">TIE Expo <strong>Médaille d'Or</strong></span><span data-lang="ja">TIE 博覧会 <strong>金賞</strong></span></div>
+    <div class="award-bar-item"><div class="ab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M5.5 20c0-4 3-7 6.5-7s6.5 3 6.5 7"/></svg></div><span data-lang="zh">巴黎發明展 <strong>銀牌獎</strong></span><span data-lang="en">Paris <strong>Silver Medal</strong></span><span data-lang="fr"><strong>Médaille d'Argent</strong> Paris</span><span data-lang="ja">パリ <strong>銀賞</strong></span></div>
+    <div class="award-bar-item"><div class="ab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="4 17 10 11 14 15 20 9"/><polyline points="14 9 20 9 20 15"/></svg></div><span data-lang="zh">NRC <strong>0.90</strong> 頂級吸音</span><span data-lang="en">NRC <strong>0.90</strong> Peak</span><span data-lang="fr">NRC <strong>0.90</strong> Max</span><span data-lang="ja">NRC <strong>0.90</strong> 最高</span></div>
+    <div class="award-bar-item"><div class="ab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div><span data-lang="zh"><strong>ESG</strong> 綠建材</span><span data-lang="en"><strong>ESG</strong> Green</span><span data-lang="fr"><strong>ESG</strong> Vert</span><span data-lang="ja"><strong>ESG</strong> 素材</span></div>
+  </div>
+</div>
+
+<!-- ===== CANVAS ART GALLERY ===== -->
+<section class="canvas-hero-section" id="gallery">
+  <div class="container">
+    <div class="reveal" style="max-width:640px;margin-bottom:48px;">
+      <div class="eyebrow" style="color:var(--gold-light)"><span class="eyebrow-bar"></span><span data-lang="zh">客製化彩繪畫板</span><span data-lang="en">Custom Canvas Art</span><span data-lang="fr">Toile Personnalisée</span><span data-lang="ja">カスタムアートパネル</span></div>
+      <h2 class="heading-lg" style="color:#fff"><span data-lang="zh">您的設計，我們的<span class="text-gold">畫布</span></span><span data-lang="en">Your Design, <span class="text-gold">Our Canvas</span></span><span data-lang="fr">Votre Design, <span class="text-gold">Notre Toile</span></span><span data-lang="ja">あなたのデザイン、<span class="text-gold">私たちのキャンバス</span></span></h2>
+      <p style="color:rgba(255,255,255,0.4);font-size:0.9rem;margin-top:12px" data-lang="zh">每片吸音板都是一幅訂製畫作。點擊看細節。</p>
+      <p style="color:rgba(255,255,255,0.4);font-size:0.9rem;margin-top:12px" data-lang="en">Every panel is a custom artwork. Click to explore.</p>
+      <p style="color:rgba(255,255,255,0.4);font-size:0.9rem;margin-top:12px" data-lang="fr">Chaque panneau est une œuvre sur mesure. Cliquez.</p>
+      <p style="color:rgba(255,255,255,0.4);font-size:0.9rem;margin-top:12px" data-lang="ja">1枚1枚がオーダーメイドのアート作品。クリック。</p>
+    </div>
+
+    <div class="canvas-grid reveal">
+      <!-- Featured Card -->
+      <div class="canvas-card featured" onclick="openModal('modal-1')">
+        <div class="card-visual">
+          <img src="canvas-1-abstract.jpg" alt="Abstract Geometric Canvas" style="width:100%;height:100%;object-fit:cover">
+          <div class="card-overlay">
+            <span class="card-tag" data-lang="zh">精選</span><span class="card-tag" data-lang="en">Featured</span><span class="card-tag" data-lang="fr">À la Une</span><span class="card-tag" data-lang="ja">注目</span>
+            <div class="card-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg></div>
+          </div>
+          <button class="prompt-hint" onclick="event.stopPropagation();showPrompt('prompt-canvas-1')">i</button>
+        </div>
+        <div class="card-info">
+          <h4 data-lang="zh">▸ 抽象幾何 · 訂製畫板</h4><h4 data-lang="en">▸ Abstract Geometric</h4><h4 data-lang="fr">▸ Géométrique Abstrait</h4><h4 data-lang="ja">▸ 抽象幾何学</h4>
+          <p data-lang="zh">暖色金黃幾何構圖 · 適合接待大廳</p><p data-lang="en">Warm gold geometric composition for lobbies</p><p data-lang="fr">Composition géométrique dorée pour halls</p><p data-lang="ja">温かみのある幾何学模様、ロビーに最適</p>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="canvas-card" onclick="openModal('modal-2')">
+        <div class="card-visual">
+          <img src="canvas-2-botanical.jpg" alt="Botanical Serenity Canvas" style="width:100%;height:100%;object-fit:cover">
+          <div class="card-overlay">
+            <div class="card-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg></div>
+          </div>
+          <button class="prompt-hint" onclick="event.stopPropagation();showPrompt('prompt-canvas-2')">i</button>
+        </div>
+        <div class="card-info">
+          <h4 data-lang="zh">▸ 自然意境</h4><h4 data-lang="en">▸ Botanical Serenity</h4><h4 data-lang="fr">▸ Sérénité Végétale</h4><h4 data-lang="ja">▸ 自然の風景</h4>
+          <p data-lang="zh">水墨植物線條 · 適合SPA、冥想空間</p><p data-lang="en">Ink botanical lines for spa & meditation spaces</p><p data-lang="fr">Lignes botaniques à l'encre pour spa</p><p data-lang="ja">墨絵のような植物線、スパや瞑想空間に</p>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="canvas-card" onclick="openModal('modal-3')">
+        <div class="card-visual">
+          <img src="canvas-3-minimalist.jpg" alt="Minimalist Lines Canvas" style="width:100%;height:100%;object-fit:cover">
+          <div class="card-overlay">
+            <div class="card-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg></div>
+          </div>
+          <button class="prompt-hint" onclick="event.stopPropagation();showPrompt('prompt-canvas-3')">i</button>
+        </div>
+        <div class="card-info">
+          <h4 data-lang="zh">▸ 極簡線條</h4><h4 data-lang="en">▸ Minimalist Lines</h4><h4 data-lang="fr">▸ Lignes Minimalistes</h4><h4 data-lang="ja">▸ ミニマルライン</h4>
+          <p data-lang="zh">細膩縱橫線條 · 適合辦公空間</p><p data-lang="en">Refined vertical/horizontal lines for offices</p><p data-lang="fr">Lignes verticales/horizontales pour bureaux</p><p data-lang="ja">繊細な縦横線、オフィスに最適</p>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="canvas-card" onclick="openModal('modal-4')">
+        <div class="card-visual">
+          <img src="canvas-4-brand.jpg" alt="Brand Identity Canvas" style="width:100%;height:100%;object-fit:cover">
+          <div class="card-overlay">
+            <div class="card-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg></div>
+          </div>
+          <button class="prompt-hint" onclick="event.stopPropagation();showPrompt('prompt-canvas-4')">i</button>
+        </div>
+        <div class="card-info">
+          <h4 data-lang="zh">▸ 品牌客製</h4><h4 data-lang="en">▸ Brand Identity</h4><h4 data-lang="fr">▸ Identité de Marque</h4><h4 data-lang="ja">▸ ブランドカスタム</h4>
+          <p data-lang="zh">企業LOGO與色彩整合 · 品牌空間</p><p data-lang="en">Corporate logo & colors for brand spaces</p><p data-lang="fr">Logo et couleurs d'entreprise</p><p data-lang="ja">企業ロゴとカラーを統合</p>
+        </div>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="canvas-card" onclick="openModal('modal-5')">
+        <div class="card-visual">
+          <img src="canvas-5-wave.jpg" alt="Flowing Light Wave Canvas" style="width:100%;height:100%;object-fit:cover">
+          <div class="card-overlay">
+            <div class="card-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg></div>
+          </div>
+          <button class="prompt-hint" onclick="event.stopPropagation();showPrompt('prompt-canvas-5')">i</button>
+        </div>
+        <div class="card-info">
+          <h4 data-lang="zh">▸ 波光律動</h4><h4 data-lang="en">▸ Flowing Light</h4><h4 data-lang="fr">▸ Lumière Fluide</h4><h4 data-lang="ja">▸ 光の流れ</h4>
+          <p data-lang="zh">漸變波浪紋理 · 大廳主題牆</p><p data-lang="en">Gradient wave texture for lobby feature walls</p><p data-lang="fr">Texture vague dégradée pour halls</p><p data-lang="ja">グラデーションウェーブ、ロビー壁面に</p>
+        </div>
+      </div>
+
+      <!-- Card 6 -->
+      <div class="canvas-card" onclick="openModal('modal-6')">
+        <div class="card-visual">
+          <img src="canvas-6-eastern.jpg" alt="Eastern Aesthetics Canvas" style="width:100%;height:100%;object-fit:cover">
+          <div class="card-overlay">
+            <div class="card-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg></div>
+          </div>
+          <button class="prompt-hint" onclick="event.stopPropagation();showPrompt('prompt-canvas-6')">i</button>
+        </div>
+        <div class="card-info">
+          <h4 data-lang="zh">▸ 東方美學</h4><h4 data-lang="en">▸ Eastern Aesthetics</h4><h4 data-lang="fr">▸ Esthétique Orientale</h4><h4 data-lang="ja">▸ 東洋美学</h4>
+          <p data-lang="zh">山水意境留白 · 人文空間</p><p data-lang="en">Ink wash landscape for cultural spaces</p><p data-lang="fr">Paysage à l'encre pour espaces culturels</p><p data-lang="ja">墨絵の風景、文化的空間に</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MODALS ===== -->
+<div class="modal-overlay" id="modal-1"><div class="modal-content"><div class="modal-img"><img src="canvas-1-abstract.jpg" alt="Abstract Geometric" style="width:100%;height:100%;object-fit:cover"></div><div class="modal-body"><div class="modal-eyebrow">Abstract Geometric</div><h2 data-lang="zh">抽象幾何 · 暖金構圖</h2><h2 data-lang="en">Abstract Geometric Composition</h2><h2 data-lang="fr">Composition Géométrique Abstraite</h2><h2 data-lang="ja">抽象幾何学構図</h2><p data-lang="zh">大膽的幾何圖塊搭配暖金色調，為接待大廳或商業空間創造大氣磅礡的視覺焦點。可依空間比例調整構圖，拼接為大型壁畫。</p><p data-lang="en">Bold geometric blocks in warm gold tones create a striking focal point for lobbies and commercial spaces. Scalable to any wall size.</p><p data-lang="fr">Blocs géométriques audacieux aux tons dorés pour halls et espaces commerciaux. Adaptable à tout mur.</p><p data-lang="ja">大胆な幾何学ブロックと温かみのあるゴールドトーンがロビーに印象的な焦点を創出。あらゆる壁面サイズに対応。</p><div style="font-size:0.7rem;color:var(--gold);font-family:'Inter',sans-serif;letter-spacing:1px">NRC 0.70 · Any Scale · Digital Print</div></div></div></div>
+
+<div class="modal-overlay" id="modal-2"><div class="modal-content"><div class="modal-img"><img src="canvas-2-botanical.jpg" alt="Botanical Serenity" style="width:100%;height:100%;object-fit:cover"></div><div class="modal-body"><div class="modal-eyebrow">Botanical Serenity</div><h2 data-lang="zh">自然意境 · 植物線條</h2><h2 data-lang="en">Botanical Ink Lines</h2><h2 data-lang="fr">Lignes Botaniques à l'Encre</h2><h2 data-lang="ja">植物の墨絵</h2><p data-lang="zh">優雅的水墨植物線條，營造寧靜放鬆的空間氛圍。適合SPA、冥想室、瑜珈空間、醫療等候區。</p><p data-lang="en">Elegant ink botanical lines create a serene atmosphere. Ideal for spas, meditation rooms, yoga studios, healthcare waiting areas.</p><p data-lang="fr">Lignes botaniques élégantes à l'encre pour une atmosphère sereine. Idéal pour spas, salles de méditation.</p><p data-lang="ja">優雅な墨絵の植物線が静かな雰囲気を演出。スパ、瞑想室、ヨガスタジオに最適。</p><div style="font-size:0.7rem;color:var(--gold);font-family:'Inter',sans-serif;letter-spacing:1px">NRC 0.70 · Customizable</div></div></div></div>
+
+<div class="modal-overlay" id="modal-3"><div class="modal-content"><div class="modal-img"><img src="canvas-3-minimalist.jpg" alt="Minimalist Lines" style="width:100%;height:100%;object-fit:cover"></div><div class="modal-body"><div class="modal-eyebrow">Minimalist Lines</div><h2 data-lang="zh">極簡線條 · 辦公美學</h2><h2 data-lang="en">Minimalist Office Aesthetic</h2><h2 data-lang="fr">Esthétique Minimaliste</h2><h2 data-lang="ja">ミニマリスト・オフィス</h2><p data-lang="zh">細膩的縱橫線條分割，簡約而不單調。為辦公空間、會議室增添現代感，同時有效控制環境噪音。</p><p data-lang="en">Refined vertical and horizontal lines create a modern, focused environment. Perfect for offices and meeting rooms.</p><p data-lang="fr">Lignes verticales et horizontales raffinées pour un environnement moderne et ciblé. Parfait pour bureaux.</p><p data-lang="ja">洗練された縦横線がモダンで集中できる環境を創出。オフィスや会議室に最適。</p><div style="font-size:0.7rem;color:var(--gold);font-family:'Inter',sans-serif;letter-spacing:1px">NRC 0.70 · Professional</div></div></div></div>
+
+<div class="modal-overlay" id="modal-4"><div class="modal-content"><div class="modal-img"><img src="canvas-4-brand.jpg" alt="Brand Identity" style="width:100%;height:100%;object-fit:cover"></div><div class="modal-body"><div class="modal-eyebrow">Brand Identity</div><h2 data-lang="zh">品牌客製 · 企業識別</h2><h2 data-lang="en">Brand Identity Integration</h2><h2 data-lang="fr">Intégration d'Identité</h2><h2 data-lang="ja">ブランドアイデンティティ</h2><p data-lang="zh">將企業LOGO、品牌色彩、核心視覺融入吸音板設計。適用於總部大廳、接待區、品牌體驗空間。</p><p data-lang="en">Incorporate logos, brand colors, and visual identity into acoustic panels. For HQ lobbies, reception areas, brand spaces.</p><p data-lang="fr">Intégrez logos, couleurs et identité visuelle dans les panneaux. Pour halls, accueils, espaces de marque.</p><p data-lang="ja">ロゴやブランドカラーを吸音パネルに統合。本社ロビー、受付エリア、ブランド体験空間に。</p><div style="font-size:0.7rem;color:var(--gold);font-family:'Inter',sans-serif;letter-spacing:1px">NRC 0.70 · Full Custom</div></div></div></div>
+
+<div class="modal-overlay" id="modal-5"><div class="modal-content"><div class="modal-img"><img src="canvas-5-wave.jpg" alt="Flowing Light" style="width:100%;height:100%;object-fit:cover"></div><div class="modal-body"><div class="modal-eyebrow">Flowing Light</div><h2 data-lang="zh">波光律動 · 漸變主題牆</h2><h2 data-lang="en">Gradient Wave Feature Wall</h2><h2 data-lang="fr">Mur Vague Dégradé</h2><h2 data-lang="ja">グラデーションウェーブ</h2><p data-lang="zh">柔和漸變的波浪紋理，從淺金過渡到深琥珀色。大面積拼接時產生如織物般的流動感，是大廳與走廊的絕佳選擇。</p><p data-lang="en">Soft gradient wave texture flowing from light gold to deep amber. Creates a fabric-like movement across large walls. Ideal for lobbies and corridors.</p><p data-lang="fr">Texture vague dégradée de l'or clair à l'ambre profond. Idéal pour halls et couloirs.</p><p data-lang="ja">ライトゴールドからアンバーへのグラデーションウェーブ。大面積で布のような動きを創出。</p><div style="font-size:0.7rem;color:var(--gold);font-family:'Inter',sans-serif;letter-spacing:1px">NRC 0.70 · Seamless Mural</div></div></div></div>
+
+<div class="modal-overlay" id="modal-6"><div class="modal-content"><div class="modal-img"><img src="canvas-6-eastern.jpg" alt="Eastern Aesthetics" style="width:100%;height:100%;object-fit:cover"></div><div class="modal-body"><div class="modal-eyebrow">Eastern Aesthetics</div><h2 data-lang="zh">東方美學 · 山水意境</h2><h2 data-lang="en">Ink Wash Landscape</h2><h2 data-lang="fr">Paysage à l'Encre</h2><h2 data-lang="ja">水墨山水</h2><p data-lang="zh">以數位印刷重現水墨畫的留白與層次，將東方人文精神帶入現代空間。適合藝廊、茶室、高階接待空間。</p><p data-lang="en">Digital print recreates ink wash painting's depth and negative space. Brings Eastern cultural spirit to modern spaces. For galleries, tea rooms, executive spaces.</p><p data-lang="fr">Impression numérique recréant la profondeur de la peinture à l'encre. Pour galeries, salons de thé, espaces executives.</p><p data-lang="ja">水墨画の余白と深みをデジタル印刷で再現。ギャラリー、茶室、エグゼクティブ空間に。</p><div style="font-size:0.7rem;color:var(--gold);font-family:'Inter',sans-serif;letter-spacing:1px">NRC 0.70 · Cultural</div></div></div></div>
+
+<!-- Modal Close -->
+<button class="modal-close" id="modalClose" onclick="closeModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+
+
+<!-- ===== ECO METAL ACOUSTIC PANEL ===== -->
+<section class="section-pad section-light eco-section" id="eco-metal">
+  <div class="container">
+    <div class="text-center reveal">
+      <div class="eyebrow"><span class="eyebrow-bar"></span>ECO Metal Acoustic Panel</div>
+      <h2 class="heading-lg"><span data-lang="zh">金屬環保消音板 · <span class="text-gold">ESG 新選擇</span></span><span data-lang="en">Eco Metal Panel · <span class="text-gold">ESG Choice</span></span><span data-lang="fr">Panneau Métal Éco · <span class="text-gold">Choix ESG</span></span><span data-lang="ja">エコメタルパネル · <span class="text-gold">ESG素材</span></span></h2>
+      <p class="text-muted" style="max-width:560px;margin:12px auto 0;font-size:0.9rem" data-lang="zh">稜型微孔設計，不加襯材即有高效能。無毒綠建材，國際發明雙獎肯定。</p>
+      <p class="text-muted" style="max-width:560px;margin:12px auto 0;font-size:0.9rem" data-lang="en">Prism micro-perforated design delivers high performance without lining. Non-toxic green material, dual international invention awards.</p>
+      <p class="text-muted" style="max-width:560px;margin:12px auto 0;font-size:0.9rem" data-lang="fr">Design micro-perforé prismatique, hautes performances sans doublure. Matériau vert non toxique, double récompense.</p>
+      <p class="text-muted" style="max-width:560px;margin:12px auto 0;font-size:0.9rem" data-lang="ja">プリズム微細孔設計、裏打ち不要で高性能。無毒グリーン建材、国際発明賞受賞。</p>
+    </div>
+
+    <!-- 5 Core Features -->
+    <div class="eco-grid reveal" style="margin-top:52px;">
+      <div class="eco-card">
+        <div class="eco-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 16c0-5.5 4.5-10 10-10s10 4.5 10 10"/><path d="M6 16c0 5.5 4.5 10 10 10"/><circle cx="16" cy="16" r="3"/></svg></div>
+        <h4 data-lang="zh">吸音減噪</h4><h4 data-lang="en">Sound Absorption</h4><h4 data-lang="fr">Absorption Acoustique</h4><h4 data-lang="ja">吸音</h4>
+        <p data-lang="zh">單板 NRC 0.7 · 複層 NRC 0.9<br>不加襯材即有高效能<br>專業實驗室認證報告</p>
+        <p data-lang="en">Single NRC 0.7 · Multi NRC 0.9<br>High performance without lining<br>Certified lab test reports</p>
+        <p data-lang="fr">Simple NRC 0.7 · Multi NRC 0.9<br>Haute performance sans doublure<br>Rapports de laboratoire certifiés</p>
+        <p data-lang="ja">単板 NRC 0.7 · 複層 NRC 0.9<br>裏打ち不要で高性能<br>公的試験機関認証</p>
+      </div>
+      <div class="eco-card">
+        <div class="eco-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="8" width="24" height="16" rx="2"/><path d="M16 4v4"/><path d="M12 24v4"/><path d="M20 24v4"/><line x1="4" y1="14" x2="28" y2="14"/></svg></div>
+        <h4 data-lang="zh">耐燃一級</h4><h4 data-lang="en">Fire Class A</h4><h4 data-lang="fr">Ignifuge Classe A</h4><h4 data-lang="ja">難燃性</h4>
+        <p data-lang="zh">3003 鋁材 · 高溫不燃燒<br>符合國家耐燃標準<br>不產生有毒氣體</p>
+        <p data-lang="en">3003 aluminum · No combustion<br>National fire rating standard<br>No toxic gas emission</p>
+        <p data-lang="fr">Aluminium 3003 · Ne brûle pas<br>Norme nationale de résistance au feu<br>Aucun gaz toxique</p>
+        <p data-lang="ja">3003アルミ · 不燃<br>国家防炎基準適合<br>有毒ガス不発生</p>
+      </div>
+      <div class="eco-card">
+        <div class="eco-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12C4 6 8 2 16 2s12 4 12 10"/><path d="M4 12v4"/><path d="M28 12v4"/><ellipse cx="16" cy="20" rx="12" ry="4"/><path d="M16 20v10"/></svg></div>
+        <h4 data-lang="zh">耐酸鹼鹽</h4><h4 data-lang="en">Weather Resistant</h4><h4 data-lang="fr">Résistance Climatique</h4><h4 data-lang="ja">耐候性</h4>
+        <p data-lang="zh">鐵氟龍烤漆／耐酸鹼噴塗<br>通過戶外 10 年曝曬檢驗<br>適合嚴苛環境</p>
+        <p data-lang="en">Teflon coating / Anti-corrosion paint<br>Passed 10-year outdoor exposure test<br>Ideal for harsh conditions</p>
+        <p data-lang="fr">Revêtement téflon / Peinture anti-corrosion<br>Test d'exposition extérieure 10 ans<br>Idéal pour environnements sévères</p>
+        <p data-lang="ja">テフロン塗装／耐酸アルカリ塗装<br>屋外10年暴露試験合格<br>過酷な環境に最適</p>
+      </div>
+      <div class="eco-card">
+        <div class="eco-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 2v28"/><path d="M6 8h20"/><path d="M4 14h24"/><path d="M6 20h20"/><path d="M8 26h16"/></svg></div>
+        <h4 data-lang="zh">壽命超長</h4><h4 data-lang="en">Long Lifespan</h4><h4 data-lang="fr">Longévité</h4><h4 data-lang="ja">長寿命</h4>
+        <p data-lang="zh">室內耐用 15 年 · 室外 10 年<br>大幅節省維護更換成本<br>優良用料的信心保證</p>
+        <p data-lang="en">Indoor 15 yrs · Outdoor 10 yrs<br>Minimal maintenance cost<br>Premium material guarantee</p>
+        <p data-lang="fr">Intérieur 15 ans · Extérieur 10 ans<br>Coût de maintenance minimal<br>Garantie de matériaux premium</p>
+        <p data-lang="ja">屋内15年 · 屋外10年<br>メンテナンス最小限<br>高品質素材保証</p>
+      </div>
+      <div class="eco-card">
+        <div class="eco-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 20c0-4 4-8 8-8s8 4 8 8"/><path d="M4 20c0-8 5-14 12-14s12 6 12 14"/><circle cx="16" cy="22" r="2"/><path d="M16 24v4"/></svg></div>
+        <h4 data-lang="zh">防水抗露</h4><h4 data-lang="en">Water Resistant</h4><h4 data-lang="fr">Résistance à l'Eau</h4><h4 data-lang="ja">防水</h4>
+        <p data-lang="zh">表面不易結露滴水<br>不黴不蛀 · 沖孔率 <10%<br>抗濕氣運用範圍廣泛</p>
+        <p data-lang="en">No condensation dripping<br>Mold & mildew resistant<br>Perforation <10% · Wide application</p>
+        <p data-lang="fr">Pas de condensation<br>Résistant aux moisissures<br>Perforation <10% · Large application</p>
+        <p data-lang="ja">結露水滴なし<br>カビ・腐食に強い<br>穿孔率<10% · 幅広い用途</p>
+      </div>
+    </div>
+
+    <!-- Comparison Table -->
+    <div class="reveal" style="margin-top:60px;">
+      <div class="text-center" style="margin-bottom:28px;">
+        <div class="eyebrow"><span class="eyebrow-bar"></span><span data-lang="zh">傳統材料 VS 稜型微孔吸音板</span><span data-lang="en">Traditional vs. Prism Micro-perforated</span><span data-lang="fr">Traditionnel vs. Micro-perforé</span><span data-lang="ja">従来材 vs プリズム微細孔</span></div>
+        <h3 class="heading-md"><span data-lang="zh">完勝傳統石膏板的 <span class="text-gold">5 大優勢</span></span><span data-lang="en"><span class="text-gold">5 Advantages</span> Over Gypsum Board</span><span data-lang="fr"><span class="text-gold">5 Avantages</span> vs Plâtre</span><span data-lang="ja">石膏ボードに <span class="text-gold">5つの優位性</span></span></h3>
+      </div>
+      <div class="compare-grid">
+        <div class="compare-item">
+          <div class="ci-bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+          <div class="ci-label"><span data-lang="zh">傳統石膏板</span><span data-lang="en">Gypsum Board</span><span data-lang="fr">Plaque de plâtre</span><span data-lang="ja">石膏ボード</span></div>
+          <div class="ci-desc"><span data-lang="zh">易受潮變形、氧化掉屑</span><span data-lang="en">Moisture damage, oxidation</span><span data-lang="fr">Humidité, oxydation</span><span data-lang="ja">湿気・酸化</span></div>
+        </div>
+        <div class="compare-vs"><span>VS</span></div>
+        <div class="compare-item good">
+          <div class="ci-bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg></div>
+          <div class="ci-label"><span data-lang="zh">金屬消音板</span><span data-lang="en">Metal Panel</span><span data-lang="fr">Panneau Métal</span><span data-lang="ja">メタルパネル</span></div>
+          <div class="ci-desc"><span data-lang="zh">不受潮變形 · 不氧化掉屑</span><span data-lang="en">No moisture damage · No oxidation</span><span data-lang="fr">Pas d'humidité · Pas d'oxydation</span><span data-lang="ja">湿気・酸化なし</span></div>
+        </div>
+      </div>
+      <div class="compare-grid">
+        <div class="compare-item">
+          <div class="ci-bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+          <div class="ci-label"><span data-lang="zh">降噪效能普通</span><span data-lang="en">Standard noise reduction</span><span data-lang="fr">Réduction standard</span><span data-lang="ja">標準的騒音低減</span></div>
+        </div>
+        <div class="compare-vs"><span>VS</span></div>
+        <div class="compare-item good">
+          <div class="ci-bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg></div>
+          <div class="ci-label"><span data-lang="zh">高效率降噪 NRC 0.9</span><span data-lang="en">High-efficiency NRC 0.9</span><span data-lang="fr">Haute efficacité NRC 0.9</span><span data-lang="ja">高性能 NRC 0.9</span></div>
+        </div>
+      </div>
+      <div class="compare-grid">
+        <div class="compare-item">
+          <div class="ci-bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+          <div class="ci-label"><span data-lang="zh">樣式有限、耐燃普通</span><span data-lang="en">Limited styles, standard fire rating</span><span data-lang="fr">Styles limités, résistance standard</span><span data-lang="ja">限定様式、標準的防火性</span></div>
+        </div>
+        <div class="compare-vs"><span>VS</span></div>
+        <div class="compare-item good">
+          <div class="ci-bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg></div>
+          <div class="ci-label"><span data-lang="zh">美觀可客製 · 高耐燃等級</span><span data-lang="en">Customizable · High fire rating</span><span data-lang="fr">Personnalisable · Haute résistance</span><span data-lang="ja">カスタマイズ可能 · 高防火性</span></div>
+        </div>
+      </div>
+      <div class="text-center" style="margin-top:20px;font-size:0.82rem;color:var(--ink-muted)">
+        <span data-lang="zh">材質、顏色、孔型（微孔／圓孔／長方孔／網格／銅板）、板形、板厚 — 全面量身打造</span>
+        <span data-lang="en">Material, color, perforation pattern, shape, thickness — fully customizable</span>
+        <span data-lang="fr">Matériau, couleur, motif, forme, épaisseur — entièrement personnalisable</span>
+        <span data-lang="ja">素材、色、孔パターン、形状、厚み — すべてカスタマイズ可能</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CURVED / BENDING CRAFT ===== -->
+<section class="section-pad curved-section" id="curved">
+  <div class="container curved-grid">
+    <div class="curved-visual reveal">
+      <div class="curved-frame">
+        <div class="img-placeholder" style="width:100%;height:100%;overflow:hidden">
+          <img src="curved-panels.jpg" alt="Curved Acoustic Panels" style="width:100%;height:100%;object-fit:cover">
+        </div>
+      </div>
+      <button class="prompt-hint" style="position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;background:var(--gold-dim);border:1px solid var(--gold);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:0.6rem;cursor:pointer;font-family:'Inter',sans-serif;font-weight:700;z-index:2" onclick="showPrompt('prompt-curved')">i</button>
+    </div>
+    <div class="curved-text reveal">
+      <div class="eyebrow"><span class="eyebrow-bar"></span><span data-lang="zh">獨家工藝</span><span data-lang="en">Signature Craft</span><span data-lang="fr">Savoir-Faire</span><span data-lang="ja">独自の技術</span></div>
+      <h2 class="heading-lg"><span data-lang="zh">吸音板 × <span class="text-gold">彎曲變形</span></span><span data-lang="en">Acoustic Panels × <span class="text-gold">Curved Forms</span></span><span data-lang="fr">Panneaux × <span class="text-gold">Formes Courbes</span></span><span data-lang="ja">吸音パネル × <span class="text-gold">曲線加工</span></span></h2>
+      <p class="text-muted" style="font-size:0.9rem;line-height:1.8;">
+        <span data-lang="zh">這是紘祤貿易與業界最大的不同——我們的吸音板可以<b>彎曲、塑形、立體化</b>。當其他廠商只能做平面方正板材，我們已經為空間創造出流動的曲線與有機的形態。</span>
+        <span data-lang="en">This is what sets HONGYU apart — our panels can be <b>curved, shaped, and sculpted</b> into three-dimensional forms. While others make flat squares, we create flowing curves and organic silhouettes.</span>
+        <span data-lang="fr">Ce qui distingue HONGYU — nos panneaux peuvent être <b>courbés, façonnés et sculptés</b> en formes tridimensionnelles. Là où d'autres font du plat, nous créons du volume.</span>
+        <span data-lang="ja">これが HONGYU の最大の差別化要因——パネルは <b>曲げ、成形、立体化</b> が可能。他社が平面のみのところ、私たちは流れるような曲線と有機的な形状を創り出します。</span>
+      </p>
+      <div class="feature-list">
+        <div class="feat"><div class="fk">⌇</div><div class="ft"><span data-lang="zh">波浪造型天花 & 牆面</span><span data-lang="en">Wave-form ceilings & walls</span><span data-lang="fr">Plafonds et murs ondulés</span><span data-lang="ja">ウェーブフォーム天井・壁面</span><small data-lang="zh">連續弧面一體成型，無需拼接</small><small data-lang="en">Continuous curved surfaces, seamless</small><small data-lang="fr">Surfaces courbes continues, sans joint</small><small data-lang="ja">連続曲面、シームレス</small></div></div>
+        <div class="feat"><div class="fk">⌇</div><div class="ft"><span data-lang="zh">圓柱包覆 & 弧形轉角</span><span data-lang="en">Column wraps & curved corners</span><span data-lang="fr">Enrobage de colonnes & coins courbes</span><span data-lang="ja">柱巻き・曲線コーナー</span><small data-lang="zh">讓吸音板順應建築結構自然流動</small><small data-lang="en">Panels that follow your architecture</small><small data-lang="fr">Des panneaux qui épousent l'architecture</small><small data-lang="ja">建築構造に沿うパネル</small></div></div>
+        <div class="feat"><div class="fk">⌇</div><div class="ft"><span data-lang="zh">3D 立體立面包覆</span><span data-lang="en">3D sculptural cladding</span><span data-lang="fr">Revêtement sculptural 3D</span><span data-lang="ja">3D彫刻的壁面</span><small data-lang="zh">從平面到立體，空間的無限可能</small><small data-lang="en">From flat to dimensional — infinite possibilities</small><small data-lang="fr">Du plat au volume — possibilités infinies</small><small data-lang="ja">平面から立体へ — 無限の可能性</small></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== APPLICATIONS ===== -->
+<section class="section-pad section-light" id="applications">
+  <div class="container">
+    <div class="text-center reveal">
+      <div class="eyebrow"><span class="eyebrow-bar"></span><span data-lang="zh">應用型態</span><span data-lang="en">Applications</span><span data-lang="fr">Applications</span><span data-lang="ja">用途</span></div>
+      <h2 class="heading-lg"><span data-lang="zh">從牆面到天花，<span class="text-gold">無限形態</span></span><span data-lang="en">From Walls to Ceilings, <span class="text-gold">Unlimited</span></span><span data-lang="fr">Des Murs aux Plafonds, <span class="text-gold">Illimité</span></span><span data-lang="ja">壁から天井まで、<span class="text-gold">無限の形</span></span></h2>
+    </div>
+    <div class="apps-grid reveal" style="margin-top:48px;">
+      <div class="app-card">
+        <div class="app-visual"><img src="app-wall.jpg" alt="Wall Cladding" style="width:100%;height:100%;object-fit:cover"><span class="app-tag">Classic</span></div>
+        <div class="app-body">
+          <h4 data-lang="zh">牆面包覆型</h4><h4 data-lang="en">Wall Cladding</h4><h4 data-lang="fr">Revêtement Mural</h4><h4 data-lang="ja">壁面施工</h4>
+          <p data-lang="zh">整面牆體鋪設，有效降低殘響。會議室、教室、禮堂。</p><p data-lang="en">Full-wall installation reduces reverberation. For conference rooms, classrooms, auditoriums.</p><p data-lang="fr">Installation murale complète. Salles de réunion, classes, auditoriums.</p><p data-lang="ja">全面壁面施工で残響を低減。会議室、教室、講堂。</p>
+        </div>
+      </div>
+      <div class="app-card">
+        <div class="app-visual"><img src="app-ceiling.jpg" alt="Ceiling Clouds" style="width:100%;height:100%;object-fit:cover"><span class="app-tag" data-lang="zh">造型</span><span class="app-tag" data-lang="en">Sculptural</span><span class="app-tag" data-lang="fr">Sculptural</span><span class="app-tag" data-lang="ja">造形</span></div>
+        <div class="app-body">
+          <h4 data-lang="zh">天花雲板型</h4><h4 data-lang="en">Ceiling Clouds</h4><h4 data-lang="fr">Nuages de Plafond</h4><h4 data-lang="ja">天井クラウド</h4>
+          <p data-lang="zh">懸浮造型吸音島，適合開放式空間、大廳。</p><p data-lang="en">Suspended acoustic islands for open spaces and atriums.</p><p data-lang="fr">Îlots acoustiques suspendus pour espaces ouverts.</p><p data-lang="ja">浮遊する吸音アイランド、オープンスペースに。</p>
+        </div>
+      </div>
+      <div class="app-card">
+        <div class="app-visual"><img src="app-baffle.jpg" alt="Curved Floating Baffles" style="width:100%;height:100%;object-fit:cover"><span class="app-tag" data-lang="zh">靈活</span><span class="app-tag" data-lang="en">Flexible</span><span class="app-tag" data-lang="fr">Flexible</span><span class="app-tag" data-lang="ja">フレキシブル</span></div>
+        <div class="app-body">
+          <h4 data-lang="zh">懸浮彎曲障板</h4><h4 data-lang="en">Curved Floating Baffles</h4><h4 data-lang="fr">Baffles Courbes</h4><h4 data-lang="ja">曲線バッフル</h4>
+          <p data-lang="zh">彎曲造型障板，阻斷噪音同時創造視覺韻律。</p><p data-lang="en">Curved baffles that break up sound while creating visual rhythm.</p><p data-lang="fr">Baffles courbes qui coupent le son en créant un rythme visuel.</p><p data-lang="ja">曲線バッフルが音を遮断し、視覚的リズムを創出。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Specs -->
+<div class="section-pad-sm section-paper">
+  <div class="container"><div class="specs-strip reveal">
+    <div class="sc"><div class="sv">0.70</div><div class="sd" data-lang="zh">單板 NRC</div><div class="sd" data-lang="en">Single NRC</div><div class="sd" data-lang="fr">NRC Seul</div><div class="sd" data-lang="ja">単板NRC</div></div>
+    <div class="sc"><div class="sv">0.90</div><div class="sd" data-lang="zh">複層 NRC</div><div class="sd" data-lang="en">Multi NRC</div><div class="sd" data-lang="fr">NRC Multi</div><div class="sd" data-lang="ja">複層NRC</div></div>
+    <div class="sc"><div class="sv">A</div><div class="sd" data-lang="zh">耐燃一級</div><div class="sd" data-lang="en">Fire Class A</div><div class="sd" data-lang="fr">Classe A</div><div class="sd" data-lang="ja">難燃性</div></div>
+    <div class="sc"><div class="sv">🌿</div><div class="sd" data-lang="zh">ESG 綠建材</div><div class="sd" data-lang="en">ESG Green</div><div class="sd" data-lang="fr">ESG Vert</div><div class="sd" data-lang="ja">ESG素材</div></div>
+    <div class="sc"><div class="sv">🥇</div><div class="sd" data-lang="zh">TIE 金牌獎</div><div class="sd" data-lang="en">TIE Gold</div><div class="sd" data-lang="fr">TIE Or</div><div class="sd" data-lang="ja">TIE金賞</div></div>
+  </div></div>
+</div>
+
+<!-- Process -->
+<section class="section-pad section-light">
+  <div class="container">
+    <div class="text-center reveal">
+      <div class="eyebrow"><span class="eyebrow-bar"></span><span data-lang="zh">流程</span><span data-lang="en">Process</span><span data-lang="fr">Processus</span><span data-lang="ja">プロセス</span></div>
+      <h2 class="heading-lg"><span data-lang="zh">從設計到實現</span><span data-lang="en">From Design to Reality</span><span data-lang="fr">Du Design à la Réalité</span><span data-lang="ja">デザインから実現へ</span></h2>
+    </div>
+    <div class="steps-grid reveal" style="margin-top:48px;">
+      <div class="step"><div class="num">01</div><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="24" height="24" rx="3"/><line x1="12" y1="16" x2="20" y2="16"/><line x1="16" y1="12" x2="16" y2="20"/></svg><h5 data-lang="zh">需求訪談</h5><h5 data-lang="en">Consult</h5><h5 data-lang="fr">Consultation</h5><h5 data-lang="ja">相談</h5><p data-lang="zh">場勘與聲學評估</p><p data-lang="en">On-site assessment</p><p data-lang="fr">Évaluation sur site</p><p data-lang="ja">現地調査</p></div>
+      <div class="step"><div class="num">02</div><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="6"/><path d="M16 2v4M16 26v4M2 16h4M26 16h4"/></svg><h5 data-lang="zh">視覺設計</h5><h5 data-lang="en">Art Design</h5><h5 data-lang="fr">Design</h5><h5 data-lang="ja">デザイン</h5><p data-lang="zh">圖案 + 聲學規劃</p><p data-lang="en">Artwork + acoustic plan</p><p data-lang="fr">Visuel + acoustique</p><p data-lang="ja">アート＋音響設計</p></div>
+      <div class="step"><div class="num">03</div><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="2 18 10 10 16 16 22 8 30 14"/><polyline points="22 8 30 8 30 14"/></svg><h5 data-lang="zh">生產施工</h5><h5 data-lang="en">Install</h5><h5 data-lang="fr">Installation</h5><h5 data-lang="ja">施工</h5><p data-lang="zh">MIT 製造安裝</p><p data-lang="en">Made + installed</p><p data-lang="fr">Fabrication + pose</p><p data-lang="ja">製造＋施工</p></div>
+      <div class="step"><div class="num">04</div><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="4 16 12 24 28 8"/></svg><h5 data-lang="zh">驗收保固</h5><h5 data-lang="en">Verify</h5><h5 data-lang="fr">Vérification</h5><h5 data-lang="ja">確認</h5><p data-lang="zh">聲學實測保固</p><p data-lang="en">Acoustic test + warranty</p><p data-lang="fr">Test + garantie</p><p data-lang="ja">テスト＋保証</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section reveal">
+  <div class="cta-bg"><img src="curved-panels.jpg" alt=""></div>
+  <div class="cta-overlay"></div>
+  <div class="cta-bg-grid"></div>
+  <div class="cta-accent"></div>
+  <div class="container cta-content">
+    <div class="eyebrow" style="color:var(--gold-light)"><span data-lang="zh">開始提案</span><span data-lang="en">Start Your Project</span><span data-lang="fr">Commencez</span><span data-lang="ja">始めましょう</span></div>
+    <h2><span data-lang="zh">將您的牆變成<span class="text-gold">畫</span></span><span data-lang="en">Turn Your Wall into <span class="text-gold">Art</span></span><span data-lang="fr">Transformez Votre Mur en <span class="text-gold">Art</span></span><span data-lang="ja">壁を<span class="text-gold">アート</span>に</span></h2>
+    <p><span data-lang="zh">預約免費諮詢，為您的空間訂製專屬聲學畫板。</span><span data-lang="en">Book a free consultation for your custom acoustic canvas.</span><span data-lang="fr">Réservez une consultation gratuite.</span><span data-lang="ja">無料相談を予約する。</span></p>
+    <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap"><a href="#contact" class="btn-primary"><span data-lang="zh">預約諮詢</span><span data-lang="en">Book Now</span><span data-lang="fr">Réserver</span><span data-lang="ja">予約する</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section class="contact-section" id="contact">
+  <div class="contact-inner">
+    <div class="contact-visual">
+      <img src="curved-panels.jpg" alt="Acoustic Panel Installation">
+      <div class="cv-overlay"></div>
+      <div class="cv-badge">
+        <div class="cv-label">Featured Project</div>
+        <div class="cv-title">Prismuff Acoustic Canvas</div>
+        <div class="cv-sub">Custom painted · NRC 0.70</div>
+      </div>
+    </div>
+    <div class="contact-form-col">
+      <div class="form-wrap">
+        <div class="form-eyebrow">Get in Touch</div>
+        <h3 data-lang="zh">開始對話</h3><h3 data-lang="en">Start a Conversation</h3><h3 data-lang="fr">Engagez la Conversation</h3><h3 data-lang="ja">対話を始める</h3>
+        <p class="form-intro" data-lang="zh">預約免費諮詢，為您的空間訂製專屬聲學畫板。</p><p class="form-intro" data-lang="en">Book a free consultation for your custom acoustic canvas.</p><p class="form-intro" data-lang="fr">Réservez une consultation gratuite pour votre toile acoustique.</p><p class="form-intro" data-lang="ja">カスタム音響キャンバスの無料相談を予約。</p>
+        <form onsubmit="event.preventDefault();alert('Thank you!');">
+          <div class="form-group"><label data-lang="zh">公司名稱</label><label data-lang="en">Company</label><label data-lang="fr">Société</label><label data-lang="ja">会社名</label><input type="text" /></div>
+          <div class="form-group"><label data-lang="zh">聯絡人</label><label data-lang="en">Name</label><label data-lang="fr">Nom</label><label data-lang="ja">お名前</label><input type="text" /></div>
+          <div class="form-group"><label>Email</label><input type="email" /></div>
+          <div class="form-group"><label data-lang="zh">需求描述</label><label data-lang="en">Message</label><label data-lang="fr">Message</label><label data-lang="ja">メッセージ</label><textarea></textarea></div>
+          <button type="submit" class="form-submit" data-lang="zh">送出</button><button type="submit" class="form-submit" data-lang="en">Send</button><button type="submit" class="form-submit" data-lang="fr">Envoyer</button><button type="submit" class="form-submit" data-lang="ja">送信</button>
+        </form>
+        <div class="contact-meta">
+          <div class="cm"><strong data-lang="zh">地址</strong><strong data-lang="en">Address</strong><strong data-lang="fr">Adresse</strong><strong data-lang="ja">住所</strong><span data-lang="zh">新北市八里區忠孝路152之1號</span><span data-lang="en">No.152-1, Zhongxiao Rd, Bali Dist., New Taipei</span><span data-lang="fr">152-1 Zhongxiao, Bali, Nouveau Taipei</span><span data-lang="ja">新北市八里區忠孝路152之1号</span></div>
+          <div class="cm"><strong>Phone</strong>+886-2-2619-1515</div>
+          <div class="cm"><strong>Email</strong>info@hongyu-acoustic.com</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<footer><div class="container footer-inner">
+  <div>&copy; 2026 HONGYU TRADING CO., LTD.</div>
+  <div class="footer-links"><a href="#" data-lang="zh">隱私</a><a href="#" data-lang="en">Privacy</a><a href="#" data-lang="fr">Confidentialité</a><a href="#" data-lang="ja">プライバシー</a><a href="#" data-lang="zh">型錄</a><a href="#" data-lang="en">Catalogue</a><a href="#" data-lang="fr">Catalogue</a><a href="#" data-lang="ja">カタログ</a></div>
+</div></footer>
+
+<script>
+(function(){
+  var preloader = document.getElementById('preloader');
+  if(preloader){preloader.style.display='none';preloader.style.opacity='0';preloader.style.visibility='hidden'}
+  setTimeout(function(){var p=document.getElementById('preloader');if(p)p.style.display='none'},500);
+})();
+try{document.getElementById('navToggle').addEventListener('click',function(){document.getElementById('navLinks').classList.toggle('open')})}catch(e){}
+try{const nav=document.getElementById('navbar');window.addEventListener('scroll',function(){nav.classList.toggle('scrolled',window.scrollY>80)})}catch(e){}
+try{(function(){
+  var saved='zh-TW';
+  try{saved=localStorage.getItem('hongyu-lang')||'zh-TW'}catch(er){}
+  document.documentElement.setAttribute('lang',saved);
+  document.querySelectorAll('.lang-btn').forEach(function(b){b.classList.toggle('active',b.dataset.lang===saved);b.addEventListener('click',function(){
+    var c=this.dataset.lang;document.documentElement.setAttribute('lang',c);
+    try{localStorage.setItem('hongyu-lang',c)}catch(er){}
+    document.querySelectorAll('.lang-btn').forEach(function(x){x.classList.remove('active')});
+    this.classList.add('active');
+    try{document.getElementById('navLinks').classList.remove('open')}catch(er){}
+  })})
+})()}catch(e){}
+try{function openModal(id){document.getElementById(id).classList.add('open');document.getElementById('modalClose').classList.add('open');document.body.style.overflow='hidden'}
+function closeModal(){document.querySelectorAll('.modal-overlay').forEach(function(m){m.classList.remove('open')});document.getElementById('modalClose').classList.remove('open');document.body.style.overflow=''}
+document.querySelectorAll('.modal-overlay').forEach(function(m){m.addEventListener('click',function(e){if(e.target===this)closeModal()})});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()})}catch(e){}
+try{const prompts={
+'prompt-hero':'Interior photography, wide angle, modern gallery-like lobby with a large custom hand-painted acoustic canvas panel as the centerpiece of the wall, warm golden hour lighting, editorial style, premium materials, marble and wood accents, spacious, luxury architectural magazine photography, 8K, Cinestill 800T film aesthetic, --ar 21:9',
+'prompt-canvas-1':'Custom painted acoustic panel close-up, abstract geometric composition with warm gold and amber tones, layered diamond and triangle patterns, matte textured surface, soft natural lighting highlighting the texture, high-end design object photography, depth of field, --ar 4:3',
+'prompt-canvas-2':'Custom acoustic panel with botanical ink painting style, elegant plant stems and leaves in black and soft green on off-white background, textured fabric surface, zen atmosphere, natural side lighting, fine art photography, --ar 4:3',
+'prompt-canvas-3':'Acoustic panel with minimalist vertical and horizontal line pattern, subtle brushed metal effect, pale grey and warm beige tones, clean and modern, corporate aesthetic, soft studio lighting, product detail shot, --ar 4:3',
+'prompt-canvas-4':'Custom corporate acoustic panel with brand identity design, geometric pattern incorporating corporate blue and gold, sophisticated and professional, mounted in a modern office lobby context, architectural interior photography, --ar 4:3',
+'prompt-canvas-5':'Large acoustic panel with gradient wave pattern, flowing lines from light champagne to deep amber gold, seamless wall mural installation, fabric-like texture visible in macro detail, warm atmospheric lighting, --ar 4:3',
+'prompt-canvas-6':'Acoustic panel with ink wash painting style landscape, misty mountains and bamboo, sumi-e inspired brush strokes on textured surface, dark ink on off-white, cultural aesthetic, soft diffused natural light, --ar 4:3',
+'prompt-curved':'Interior architecture photography, curved acoustic panels installed on ceiling and walls, flowing wave-like forms, sculptural sound baffles, modern organic design, warm wood and neutral tones, dramatic lighting emphasizing the curves, architectural digest style, --ar 16:9'
+};
+function showPrompt(id){var t=document.getElementById('promptTooltip');document.getElementById('promptText').textContent=prompts[id]||'Prompt not found';t.classList.add('show')}}catch(e){}
+try{var observer=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting)e.target.classList.add('visible')})},{threshold:0.08});document.querySelectorAll('.reveal').forEach(function(el){observer.observe(el)})}catch(e){}
+try{document.querySelectorAll('a[href^="#"]').forEach(function(a){a.addEventListener('click',function(e){var t=document.querySelector(this.getAttribute('href'));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'})}})})}catch(e){}
+</script>
+</body>
+</html>
